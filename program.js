@@ -19,9 +19,9 @@ export const PROGRAM = {
   startDate: '2026-11-02',
   // The Progress screen shows every workout from this date (first workout in Hevy).
   historyStart: '2026-10-06',
-  // 8 or more days in a row with no workout at all = a week off
-  // (Fri Nov 13 to Mon Nov 23 has 9 empty days in between).
-  weekOffDays: 8,
+  // 7 or more days in a row with no workout at all = a week off
+  // (Fri Nov 13 to Sat Nov 21 had 7 empty days in between; Bill, 2026-11-29).
+  weekOffDays: 7,
   // Only routines in this folder are ever touched.
   folderId: 3811037,
 

@@ -191,7 +191,7 @@ test('stall: 3 sessions at the same weight with no added reps is flagged, not dr
 
 // ---------- after a week off ----------
 
-test('first session of each routine after 8+ empty days holds, even if every set hit the top', () => {
+test('first session of each routine after 7+ empty days holds, even if every set hit the top', () => {
   const w = [
     workout('2026-11-03', 'tuesday', { 'Low Row': '180x10, 180x9, 180x9' }),
     workout('2026-11-13', 'friday', { 'Incline Fly': '150x12, 150x12, 150x12' }),
@@ -216,18 +216,31 @@ test('after a week off, a miss does not count', () => {
   assert.equal(t.kind, 'break');
 });
 
-test('7 empty days is not a week off; skipping one routine while training others is not either', () => {
-  const sevenEmpty = [
+test('6 empty days is not a week off; skipping one routine while training others is not either', () => {
+  const sixEmpty = [
     workout('2026-11-02', 'monday', { 'Incline Chest': '180x10, 180x9, 180x9' }),
-    workout('2026-11-10', 'monday', { 'Incline Chest': '180x10, 180x10, 180x10' }),
+    workout('2026-11-09', 'monday', { 'Incline Chest': '180x10, 180x10, 180x10' }),
   ];
-  assert.equal(target(computeTargets(PROGRAM, sevenEmpty, '2026-11-11'), 'monday', 'Incline Chest').weight, 185);
+  assert.equal(target(computeTargets(PROGRAM, sixEmpty, '2026-11-10'), 'monday', 'Incline Chest').weight, 185);
   const skipped = [
     workout('2026-11-03', 'tuesday', { 'Low Row': '180x10, 180x9, 180x9' }),
     workout('2026-11-09', 'monday', { 'Incline Chest': '180x10, 180x10, 180x10' }),
-    workout('2026-11-17', 'tuesday', { 'Low Row': '180x10, 180x10, 180x10' }),
+    workout('2026-11-16', 'tuesday', { 'Low Row': '180x10, 180x10, 180x10' }),
   ];
-  assert.equal(target(computeTargets(PROGRAM, skipped, '2026-11-18'), 'tuesday', 'Low Row').weight, 185);
+  assert.equal(target(computeTargets(PROGRAM, skipped, '2026-11-17'), 'tuesday', 'Low Row').weight, 185);
+});
+
+test('7 empty days is a week off (Fri Nov 13 to Sat Nov 21, the real one)', () => {
+  const w = [
+    workout('2026-11-12', 'thursday', { 'Hip Thrust': '180x10, 180x10' }),
+    workout('2026-11-13', 'friday', { 'Incline Fly': '150x12, 150x11, 150x10' }),
+    // Nov 14 to 20: 7 empty days
+    workout('2026-11-21', 'monday', { 'Incline Chest': '185x8, 185x8, 185x8' }),
+    workout('2026-11-25', 'thursday', { 'Hip Thrust': '190x10, 190x10' }),
+  ];
+  const t = target(computeTargets(PROGRAM, w, '2026-11-29'), 'thursday', 'Hip Thrust');
+  assert.equal(t.kind, 'break');
+  assert.equal(t.weight, 190);
 });
 
 // ---------- Monday bench ----------

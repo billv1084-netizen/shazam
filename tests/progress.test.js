@@ -41,6 +41,8 @@ const kinds = list => list.map(s => s.kind);
 const BENCH = [
   workout('2026-10-06', 'monday', { 'Bench Press': 'w135x10, w185x4, 255x1@9, 235x5, 235x5, 235x4' }),
   workout('2026-10-12', 'monday', { 'Bench Press': 'w135x10, 245x1@8, 235x6, 235x6, 235x5' }),
+  // Oct 16 (Upper 2) is real too; without it Oct 13 to 19 would look like a week off.
+  workout('2026-10-16', 'thursday', { 'Close Grip': '180x10, 180x9, 180x8' }),
   workout('2026-10-20', 'monday', { 'Bench Press': 'w135x10, 246x1@8, 236x6@8.5, 236x5@9, 236x5@9' }),
   workout('2026-10-27', 'monday', { 'Bench Press': 'w135x10, 250x1@8.5, 237x5@8.5, 237x5@9.5, 237x5@9.5' }),
   workout('2026-11-02', 'monday', { 'Bench Press': 'w135x10, 250x1@8, 237x6@9.5, 237x5@9.5, 237x5@10' }),
@@ -133,7 +135,7 @@ test('before the new program: fewer sets than last time is not judged', () => {
   assert.equal(sessions(p, 'tuesday', 'Low Row')[1].label, 'Fewer sets than last time (2, was 4)');
 });
 
-test('first session after a week off is not judged (8+ days with no workout)', () => {
+test('first session after a week off is not judged (7+ days with no workout)', () => {
   const p = buildProgress(PROGRAM, [
     workout('2026-11-02', 'monday', { 'Overhead': '57.5x12, 57.5x12, 57.5x12, 57.5x12' }),
     workout('2026-11-13', 'friday', { 'Incline Fly': '150x12, 150x12, 150x12' }),

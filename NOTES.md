@@ -1,6 +1,6 @@
 # SHAZAM: Project Notes
 
-_Last updated: 2026-11-29 (v3.2.3 week-off fix, week of Nov 23 checked)_
+_Last updated: 2026-11-29 (v3.2.3 checked on the phone, Dec 7 week off)_
 
 ## Goal
 Bill logs every workout in **Hevy** (since 2026-10-06; StrongSplit retired 2026-10-11). **SHAZAM** reads the workouts from Hevy's API and:
@@ -304,6 +304,8 @@ Why Hevy: StrongSplit has no API (manual export plus a Shortcut after every work
 - **Targets now (all hold, nothing to send for Mon, Tue, Thu):** match Claude's by hand. Friday's next session is also its first after the break, so it will hold too. The Friday "up" picks shown (Dip 210, Skull Crusher 25, Rear Delt 102.5, Bayesian 22.5) are already in Hevy from Nov 14.
 - Hevy's Tuesday routine now has 5 Lat Pulldown sets (Hevy copied the workout). SHAZAM shows that as a structure difference; Send puts it back to 4.
 - Reminder for Bill: log RPE on the last Thursday bench set, or Thursday bench can never go up (no RPE = hold).
+- **2026-11-29 (after merging PR #21):** Bill checked the phone: header says v3.2.3. Bill added RPE 8 to the last Nov 25 Thursday bench set in Hevy (Claude confirmed it through the API). Thursday bench still holds at 212 (first session after the week off), but from Dec 3 the normal rule applies: 4 x 8 with the last set RPE 8.5 or less goes to 213.
+- **Week of Dec 7: no training (Bill, 2026-11-29).** A week off, like Nov 16. Nothing to change in Hevy. As long as there are 7+ empty days, the first session of each routine after it holds and isn't counted. This week off counts as the next deload.
 
 ### Future idea: written coaching summary (Bill, 2026-11-07; not now)
 - Every workout day: a short note per session. What went well last time, what didn't, what to focus on today.
@@ -338,7 +340,7 @@ Why Hevy: StrongSplit has no API (manual export plus a Shortcut after every work
 - 2026-09-27: The old idea of combining SHAZAM and IRON 300 into one app is dropped. IRON 300's only remaining task is deleting its public data files.
 
 ## Open questions for Bill
-- Next (2026-11-29): merge v3.2.3 (week off = 7 days), check the phone header says v3.2.3. After the week of Nov 30, check targets side by side again (first week with normal rules after the break). That makes about 2 weeks of side by side, so decide then whether Bill starts tapping Send. Early December: ask Bill about the Dec 7 week (deload or week off).
+- Next (2026-11-29, updated): v3.2.3 merged and checked on the phone. Dec 7 week is a week off (answered). After the week of Nov 30, check targets side by side again (first week with normal rules after the break). That makes about 2 weeks of side by side, so decide then whether Bill starts tapping Send. After the Dec 7 week off, check that the first session of each routine holds (second real test of the 7-day rule).
 - Earlier (2026-11-14): v3.2.2 merged (PR #19) and checked on the phone (header says v3.2.2). Week of Nov 16 is off. After the first workouts of the week of Nov 23, check the targets side by side again (first session of each routine holds weights after the week off).
 - Earlier (2026-11-07): stage 2 built (PR open). Bill: merge, open the Progress tab on the phone, look at Monday bench. Review Claude's calls in "Stage 2 built" and the "small rule calls" in "Stage 1 built" (not reviewed yet). Don't Send yet. Then side by side for 1 to 2 weeks: after each workout Claude works out targets by hand as usual and compares with SHAZAM. Early December: ask Bill about the Dec 7 week. (Deload approach: A, decided 2026-11-07.)
 

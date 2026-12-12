@@ -50,6 +50,7 @@ export function judge(prev, cur, ctx) {
 export function buildProgress(program, workouts) {
   const planned = new Map(); // `${routineId}|${exId}` -> exercise (planned work sets via setsOn)
   const inProgram = new Map();
+  const routineIds = new Set(program.routines.map(r => r.id));
   for (const r of program.routines)
     for (const ex of r.exercises) {
       planned.set(`${r.id}|${ex.id}`, ex);
@@ -83,7 +84,10 @@ export function buildProgress(program, workouts) {
       const h = (exercises[id] ??= { id, name: ex?.name ?? title ?? id, bench, sessions: [] });
       h.sessions.push({
         day, workoutId: w.id, routine: w.title ?? '', sets, single, work: backs,
-        plan: day >= program.startDate && planned.has(`${w.routine_id}|${id}`) ? setsOn(planned.get(`${w.routine_id}|${id}`), day) : null,
+        // Judged by this routine's plan, or the exercise's home plan if it was done on another
+        // Shazam day (Hip Thrust and Leg Press moved Thursday to Tuesday, 2026-12-12).
+        plan: day >= program.startDate && routineIds.has(w.routine_id) && inProgram.has(id)
+          ? setsOn(planned.get(`${w.routine_id}|${id}`) ?? inProgram.get(id), day) : null,
       });
     }
   }
@@ -99,11 +103,17 @@ export function buildProgress(program, workouts) {
   }
 
   const groups = program.routines.map(r => ({ key: r.key, title: r.title, ids: r.exercises.map(e => e.id) }));
-  const dropped = Object.keys(exercises).filter(id => !inProgram.has(id))
+  const backupIds = new Set((program.backups ?? []).map(b => b.id));
+  const dropped = Object.keys(exercises).filter(id => !inProgram.has(id) && !backupIds.has(id))
     .sort((a, b) => exercises[a].name.localeCompare(exercises[b].name));
   for (const id of inProgram.keys())
     exercises[id] ??= { id, name: inProgram.get(id).name, bench: inProgram.get(id).rule === 'mondayBench', sessions: [] };
-  return { groups, dropped, exercises };
+  const backups = (program.backups ?? []).map(b => b.id);
+  for (const b of program.backups ?? []) {
+    exercises[b.id] ??= { id: b.id, name: b.name, bench: false, sessions: [] };
+    exercises[b.id].name = b.name;
+  }
+  return { groups, dropped, backups, exercises };
 }
 
 // Chart points for one exercise: work-set weight and total reps per session (plus the single on bench).

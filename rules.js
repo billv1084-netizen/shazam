@@ -197,9 +197,9 @@ function stallFlag(st, res) {
 
 // ---------- replay ----------
 
-function applyResets(program, routine, ex, st, day) {
+function applyResets(program, ex, st, day) {
   for (const [i, r] of program.resets.entries()) {
-    if (r.routine !== routine.key || r.exercise !== ex.id || r.date > day || st.resets.has(i)) continue;
+    if (r.exercise !== ex.id || r.date > day || st.resets.has(i)) continue;
     st.resets.add(i);
     st.weight = r.weight;
     st.missStreak = st.lowSingle = st.hardStreak = 0;
@@ -215,16 +215,22 @@ function applyResets(program, routine, ex, st, day) {
  * @param today    'YYYY-MM-DD' (resets dated on or before this day apply)
  */
 export function computeTargets(program, workouts, today) {
+  // One progression per exercise, shared by every routine that has it (Rear Delt Tue + Fri,
+  // Bayesian Thu + Fri; Bill, 2026-12-12). An exercise that moved days (Hip Thrust and Leg Press,
+  // Thursday to Tuesday) keeps its history.
   const states = new Map();
-  const key = (r, ex) => `${r.key}|${ex.id}`;
+  const home = new Map(); // exId -> first routine's exercise (config for sessions logged elsewhere)
   for (const r of program.routines)
-    for (const ex of r.exercises)
-      states.set(key(r, ex), {
+    for (const ex of r.exercises) {
+      if (states.has(ex.id)) continue;
+      home.set(ex.id, ex);
+      states.set(ex.id, {
         weight: ex.start, single: ex.single?.start ?? null,
         missStreak: 0, lowSingle: 0, hardStreak: 0, history: [], resets: new Set(),
         result: { kind: 'start', reason: 'Starting weight (not done yet)', flags: [] },
         last: null,
       });
+    }
 
   const byId = new Map(program.routines.map(r => [r.id, r]));
   const sorted = workouts
@@ -247,9 +253,13 @@ export function computeTargets(program, workouts, today) {
     pendingBreak[routine.key] = false;
     lastDone[routine.key] = day;
 
-    for (const ex of routine.exercises) {
-      const st = states.get(key(routine, ex));
-      applyResets(program, routine, ex, st, day);
+    // Every program exercise logged in this workout, judged by this routine's plan for it,
+    // or by its home routine's plan if it was logged on another day.
+    const ids = [...new Set(w.exercises.map(e => e.exercise_template_id))].filter(id => states.has(id));
+    for (const id of ids) {
+      const ex = routine.exercises.find(e => e.id === id) ?? home.get(id);
+      const st = states.get(id);
+      applyResets(program, ex, st, day);
       const sets = loggedSets(w, ex.id);
       if (!sets.length) continue; // not done (or swapped out): ignored
       const exNow = { ...ex, sets: setsOn(ex, day) };
@@ -263,18 +273,17 @@ export function computeTargets(program, workouts, today) {
       st.weight = res.weight;
       if (res.single) st.single = res.single.weight;
       st.result = { kind: res.kind, reason: res.reason, single: res.single, flags };
-      st.last = { day, sets, workoutId: w.id };
+      st.last = { day, sets, workoutId: w.id, routineKey: routine.key, routineTitle: routine.title };
     }
   }
 
   // Resets that are due today but have no session yet.
-  for (const r of program.routines)
-    for (const ex of r.exercises) applyResets(program, r, ex, states.get(key(r, ex)), today);
+  for (const [id, st] of states) applyResets(program, home.get(id), st, today);
 
   const out = program.routines.map(r => ({
     key: r.key, id: r.id, title: r.title, lastDone: lastDone[r.key] ?? null,
     exercises: r.exercises.map(ex => {
-      const st = states.get(key(r, ex));
+      const st = states.get(ex.id);
       return { ex, weight: st.weight, single: st.single, kind: st.result.kind, reason: st.result.reason,
         singleReason: st.result.single?.reason ?? null, flags: [...st.result.flags], last: st.last,
         resetDate: st.result.resetDate ?? null };
@@ -298,19 +307,32 @@ function benchWork(ex, sets) {
 /**
  * Weights already changed in Hevy since the routine's last workout (a Send, Claude, or Bill in the app).
  * Those stand until the next workout, so SHAZAM doesn't keep offering to undo them.
+ * Only weights that really were changed count: if Hevy still has what was lifted in that workout
+ * (Hevy copies it when the workout is saved), it's not a choice, and SHAZAM's pick shows.
+ * Found 2026-12-12: Bill changed Monday bench to 231, and the untouched Lateral Raise (80, as lifted)
+ * hid SHAZAM's 82.5. An exercise not done in that workout isn't kept either.
  * A planned reset dated after that change still wins.
  * Returns { [exId]: { weight?, single? } } with SHAZAM's own pick kept for display.
  */
 export function keptInHevy(routine, targets, existing, workouts) {
   if (!existing?.updated_at) return {};
-  const saved = workouts.filter(w => w.routine_id === routine.id).map(w => Date.parse(w.created_at || w.end_time || w.start_time));
-  const lastSaved = saved.length ? Math.max(...saved) : 0;
+  const mine = workouts.filter(w => w.routine_id === routine.id);
+  const savedAt = w => Date.parse(w.created_at || w.end_time || w.start_time);
+  const lastW = mine.reduce((a, w) => (!a || savedAt(w) > savedAt(a) ? w : a), null);
+  const lastSaved = lastW ? savedAt(lastW) : 0;
   if (Date.parse(existing.updated_at) <= lastSaved + 60e3) return {};
   const changedDay = localDay(existing.updated_at);
   const kept = {};
   for (const c of diffRoutine(routine, targets, existing).changes) {
     const e = targets.exercises.find(x => x.ex.id === c.ex.id);
     if (c.from == null || (c.part === 'work' && e.kind === 'reset' && e.resetDate > changedDay)) continue;
+    if (lastW) {
+      const sets = loggedSets(lastW, c.ex.id);
+      if (!sets.length) continue;
+      const { single, backs } = c.ex.single ? splitSingle(sets) : { single: null, backs: sets };
+      const lifted = c.part === 'single' ? single?.w : backs[backs.length - 1]?.w;
+      if (lifted === c.from) continue;
+    }
     (kept[c.ex.id] ??= {})[c.part === 'single' ? 'single' : 'weight'] = c.from;
   }
   return kept;

@@ -343,7 +343,14 @@ Why Hevy: StrongSplit has no API (manual export plus a Shortcut after every work
 ### Future idea: bodyweight from the Hume scale (Bill, 2026-12-12; parked)
 - Bill weighs himself on a Hume scale. No public Hume API found. Hume's app syncs to Apple Health (body weight at least; body fat and muscle mass unclear). SHAZAM is a web page and can't read Apple Health, so it would need an Apple Shortcut or typing it in.
 
-### Future idea: written coaching summary (Bill, 2026-11-07; not now)
+### Weekly summary (decided 2026-12-12, Bill, Claude's pick)
+- **Claude writes it in chat**, not built into SHAZAM (for now). Bill starts a session and says "weekly summary"; Claude reads Hevy and writes it. Try for 2 to 3 weeks; if Bill reads it every week, build it into SHAZAM through Anthropic's API (option 2 below) using the format that worked.
+- **Weekly only**, before the first workout of the week. No per-day notes (would need a chat each gym day).
+- **Format:** (1) Last week: up, held, stalled, with reasons. (2) This week's focus: 1 or 2 big things. (3) Day by day: one line per routine. (4) Watch list. Short, readable on the phone.
+- **First one written 2026-12-12** for the week of Dec 14 (reviewed Nov 30 to Dec 5). Focus: clean return after the week off (everything holds), and the new Tuesday with Lat Pulldown rebuilding at 170.
+- Also 2026-12-12: v3.3.1 merged (PR #24); Bill sent Tuesday and Friday, Claude confirmed in Hevy (Hip Thrust rest 120, new Skull Crusher note). The first try didn't send because the phone was still on v3.3: **after merging, check the header shows the new version before tapping Send.**
+
+### Future idea: written coaching summary (Bill, 2026-11-07; replaced by "Weekly summary" above)
 - Every workout day: a short note per session. What went well last time, what didn't, what to focus on today.
 - First workout of the week: also a review of last week and a big-picture focus for the week ahead.
 - To decide later: written by SHAZAM from fixed rules (free, predictable, sounds like a checklist) or by an AI such as Claude through Anthropic's API (reads like a coach, small cost per use, needs an API key kept safe; a phone web page can't hide a key by itself, so it needs extra setup).
@@ -376,7 +383,7 @@ Why Hevy: StrongSplit has no API (manual export plus a Shortcut after every work
 - 2026-09-27: The old idea of combining SHAZAM and IRON 300 into one app is dropped. IRON 300's only remaining task is deleting its public data files.
 
 ## Open questions for Bill
-- Next (2026-12-12, v3.3.1): merge the PR, check the phone says v3.3.1, tap Send on Tuesday and Friday. After the first workouts following the Dec 7 week off, Claude checks that each routine's first session held. Watch Leg Press on Tuesday. Overhead Triceps: look again early January.
+- Next (2026-12-12, later): v3.3.1 done and sent. Week of Dec 14 summary already written. Next session: before the first workout of the week of Dec 21, say "weekly summary". After the first workouts following the Dec 7 week off, Claude checks that each routine's first session held. Watch Leg Press on Tuesday. Overhead Triceps: look again early January.
 - Next (2026-12-12): merge the v3.3 PR, check the phone shows v3.3, tap Send for all 4 routines, then tell Claude so it can read Hevy back. First session of each routine after the Dec 7 week off holds. Watch Leg Press on Tuesday (quads the day after Pendulum). Overhead Triceps: look again early January.
 - Next (2026-11-29, updated): v3.2.3 merged and checked on the phone. Dec 7 week is a week off (answered). After the week of Nov 30, check targets side by side again (first week with normal rules after the break). That makes about 2 weeks of side by side, so decide then whether Bill starts tapping Send. After the Dec 7 week off, check that the first session of each routine holds (second real test of the 7-day rule).
 - Earlier (2026-11-14): v3.2.2 merged (PR #19) and checked on the phone (header says v3.2.2). Week of Nov 16 is off. After the first workouts of the week of Nov 23, check the targets side by side again (first session of each routine holds weights after the week off).
@@ -407,12 +414,13 @@ Why Hevy: StrongSplit has no API (manual export plus a Shortcut after every work
 - [x] Build stage 1: targets and Send to Hevy (2026-11-07, PR from `build/stage-1`)
 - [x] Side by side: SHAZAM's targets vs Claude's by hand (matched Nov 9 to Dec 5; Bill starts tapping Send with v3.3, 2026-12-12)
 - [x] Bill: tap Send for all 4 routines after merging v3.3; Claude confirms in Hevy (all match, 2026-12-12)
-- [ ] Bill: after merging v3.3.1, tap Send on Tuesday and Friday
+- [x] Bill: after merging v3.3.1, tap Send on Tuesday and Friday (confirmed in Hevy 2026-12-12)
+- [ ] Weekly summary in chat, each week before the first workout (started 2026-12-12; review after 2 to 3 weeks)
 - [x] Check on the phone: API key saves, targets load (2026-11-07)
 - [ ] Check on the phone: app opens offline
 - [x] Build stage 2: progressive overload view (list plus chart) (2026-11-07, PR from `build/stage-2`)
 - [ ] Check on the phone: Progress tab looks right
-- [ ] Later: written coaching summary (see "Future idea")
+- [ ] Later: build the weekly summary into SHAZAM, if the chat version proves useful (see "Weekly summary")
 - [ ] Build stage 3: clean-up (issues 3 to 5, public data files)
 - [ ] Build stage 4: one-time StrongSplit history import
 - [ ] Once `shazam-backup` has a verified copy, delete the public data files

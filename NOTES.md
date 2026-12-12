@@ -349,7 +349,7 @@ Why Hevy: StrongSplit has no API (manual export plus a Shortcut after every work
 - **Format:** (1) Last week: up, held, stalled, with reasons. (2) This week's focus: 1 or 2 big things. (3) Day by day: one line per routine. (4) Watch list. Short, readable on the phone.
 - **Week tab in SHAZAM (v3.4, decided 2026-12-12, Bill):** Bill reads the summary on his phone. Tabs: Targets, Week, Progress, Plates, Settings (Week after Targets; the app still opens on Targets). Latest week on top, older weeks below under "Earlier weeks", tap to open.
   - **How a new week gets there:** Claude adds it to the top of `summaries.js` (newest first), runs `npm test` (checks dates and layout), opens a PR; Bill merges.
-  - **The repo is public (Bill chose public, 2026-12-12):** summaries carry training only. No weight loss, medication or other health details beyond training cues (the wrist is OK).
+  - **The repo is public (Bill chose public, 2026-12-12):** summaries carry training only. No weight loss, medication or other health details beyond training cues (the wrist is OK). The existing Zepbound note in NOTES.md stays (Bill, 2026-12-12: doesn't mind it being public); just don't add health details to new files.
   - Local preview: `.claude/launch.json` runs `python -m http.server 8123`.
 - **First one written 2026-12-12** for the week of Dec 14 (reviewed Nov 30 to Dec 5). Focus: clean return after the week off (everything holds), and the new Tuesday with Lat Pulldown rebuilding at 170.
 - Also 2026-12-12: v3.3.1 merged (PR #24); Bill sent Tuesday and Friday, Claude confirmed in Hevy (Hip Thrust rest 120, new Skull Crusher note). The first try didn't send because the phone was still on v3.3: **after merging, check the header shows the new version before tapping Send.**

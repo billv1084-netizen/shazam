@@ -80,7 +80,7 @@ export const PROGRAM = {
         },
         {
           id: '68CE0B9B', name: 'Hip Thrust (Machine)', rule: 'strict',
-          sets: 2, reps: [6, 10], jump: 10, start: 160, rest: 0,
+          sets: 2, reps: [6, 10], jump: 10, start: 160, rest: 120,
           note: 'SHAZAM: Up 10 when every set hits 10. Pause 1 second at the top.',
         },
         {
@@ -163,7 +163,7 @@ export const PROGRAM = {
         {
           id: '68F8A292', name: 'Skullcrusher (Dumbbell)', rule: 'strict',
           sets: 2, reps: [8, 12], jump: 5, start: 20, rest: 120,
-          note: 'SHAZAM: New. Palms facing each other. Lower beside or slightly behind your head for a full stretch. Up 5 when both sets hit 12. Check the wrist the next morning. Any twinge, stop and tell Claude. First day: if set 1 is way too easy (15+ reps) or too heavy (under 8), change the weight and log what you lifted.',
+          note: 'SHAZAM: Palms facing each other. Lower beside or slightly behind your head for a full stretch. Up 5 when both sets hit 12. Check the wrist the next morning. Any twinge, stop and tell Claude.',
         },
         {
           id: 'D8281C62', name: 'Rear Delt Reverse Fly (Machine)', rule: 'strict',

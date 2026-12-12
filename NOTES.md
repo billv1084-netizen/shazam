@@ -1,6 +1,6 @@
 # SHAZAM: Project Notes
 
-_Last updated: 2026-12-12 (week of Nov 30 checked, Tuesday/Thursday reshuffle, v3.3, Bill starts tapping Send)_
+_Last updated: 2026-12-12 (v3.3 sent and confirmed in Hevy; v3.3.1: Hip Thrust rest, Skull Crusher note)_
 
 ## Goal
 Bill logs every workout in **Hevy** (since 2026-10-06; StrongSplit retired 2026-10-11). **SHAZAM** reads the workouts from Hevy's API and:
@@ -334,6 +334,12 @@ Why Hevy: StrongSplit has no API (manual export plus a Shortcut after every work
   - 56 tests.
 - **After merging:** open SHAZAM on the phone (header says v3.3), check each card, then tap Send for all 4 routines. Expected: Monday Lateral 82.5; Tuesday new layout with Lat Pulldown 170, Hip Thrust 190, Leg Press 170, Rear Delt 105, Seated Leg Curl 140, Curl 47.5; Thursday Close Grip 185, Triceps Pushdown 70 (Hip Thrust and Leg Press gone); Friday Rear Delt note. Then Claude reads Hevy back to confirm.
 
+### First real Send, v3.3.1 (2026-12-12, PR from `fix/v3.3.1-notes`)
+- **Bill tapped Send for all 4 routines (v3.3).** Claude read Hevy back: every weight, set count and the new Tuesday/Thursday layout match. Copy saved in the session scratchpad (`routines_after_send_2026-12-12.json`).
+- **Decided (Bill): keep one Send button per routine**, no "Send all" button (so each day gets checked before it changes).
+- **Decided (Bill):** Hip Thrust rest timer 0 to 2 minutes. Skull Crusher stays 2 sets (Bill did 3 on Dec 5; the third isn't judged). Skull Crusher note: "New" and first-day lines removed.
+- v3.3.1 changes only `program.js` (plus the version). **After merging:** phone header says v3.3.1; Tuesday and Friday show "Needs sending" (rest timer / note differ). Tap Send on both.
+
 ### Future idea: bodyweight from the Hume scale (Bill, 2026-12-12; parked)
 - Bill weighs himself on a Hume scale. No public Hume API found. Hume's app syncs to Apple Health (body weight at least; body fat and muscle mass unclear). SHAZAM is a web page and can't read Apple Health, so it would need an Apple Shortcut or typing it in.
 
@@ -370,6 +376,7 @@ Why Hevy: StrongSplit has no API (manual export plus a Shortcut after every work
 - 2026-09-27: The old idea of combining SHAZAM and IRON 300 into one app is dropped. IRON 300's only remaining task is deleting its public data files.
 
 ## Open questions for Bill
+- Next (2026-12-12, v3.3.1): merge the PR, check the phone says v3.3.1, tap Send on Tuesday and Friday. After the first workouts following the Dec 7 week off, Claude checks that each routine's first session held. Watch Leg Press on Tuesday. Overhead Triceps: look again early January.
 - Next (2026-12-12): merge the v3.3 PR, check the phone shows v3.3, tap Send for all 4 routines, then tell Claude so it can read Hevy back. First session of each routine after the Dec 7 week off holds. Watch Leg Press on Tuesday (quads the day after Pendulum). Overhead Triceps: look again early January.
 - Next (2026-11-29, updated): v3.2.3 merged and checked on the phone. Dec 7 week is a week off (answered). After the week of Nov 30, check targets side by side again (first week with normal rules after the break). That makes about 2 weeks of side by side, so decide then whether Bill starts tapping Send. After the Dec 7 week off, check that the first session of each routine holds (second real test of the 7-day rule).
 - Earlier (2026-11-14): v3.2.2 merged (PR #19) and checked on the phone (header says v3.2.2). Week of Nov 16 is off. After the first workouts of the week of Nov 23, check the targets side by side again (first session of each routine holds weights after the week off).
@@ -399,7 +406,8 @@ Why Hevy: StrongSplit has no API (manual export plus a Shortcut after every work
 - [x] Write the detailed build plan (2026-11-07; see "SHAZAM build plan")
 - [x] Build stage 1: targets and Send to Hevy (2026-11-07, PR from `build/stage-1`)
 - [x] Side by side: SHAZAM's targets vs Claude's by hand (matched Nov 9 to Dec 5; Bill starts tapping Send with v3.3, 2026-12-12)
-- [ ] Bill: tap Send for all 4 routines after merging v3.3; Claude confirms in Hevy
+- [x] Bill: tap Send for all 4 routines after merging v3.3; Claude confirms in Hevy (all match, 2026-12-12)
+- [ ] Bill: after merging v3.3.1, tap Send on Tuesday and Friday
 - [x] Check on the phone: API key saves, targets load (2026-11-07)
 - [ ] Check on the phone: app opens offline
 - [x] Build stage 2: progressive overload view (list plus chart) (2026-11-07, PR from `build/stage-2`)

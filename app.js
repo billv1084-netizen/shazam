@@ -4,7 +4,7 @@ import { computeTargets, diffRoutine, buildRoutineBody, keptInHevy, fmtSets, loc
 import { Hevy } from './hevy.js';
 import { buildProgress, chartPoints } from './progress.js';
 
-const VERSION = 'v3.2.3';
+const VERSION = 'v3.3';
 const KEY_STORE = 'shazam_hevy_key';
 
 const $ = id => document.getElementById(id);
@@ -95,7 +95,8 @@ function exerciseRow(r, e, change) {
       <div class="chg-w">${c && c.from != null ? `${esc(c.from)} &rarr;` : ''} ${weightInput(r.key, e.ex.id, 'weight', ov.weight ?? e.weight, step)}</div></div>
       <div class="why">${esc(e.ex.sets)} x ${esc(e.ex.reps.join('-'))}. ${esc(e.reason + keptNote('weight'))}</div>`);
   }
-  const last = e.last ? `<div class="last">Last: ${esc(fmtDay(e.last.day))}, ${esc(fmtSets(e.last.sets))}</div>` : '';
+  const other = e.last && e.last.routineKey !== r.key ? ` (${e.last.routineTitle})` : '';
+  const last = e.last ? `<div class="last">Last: ${esc(fmtDay(e.last.day))}${esc(other)}, ${esc(fmtSets(e.last.sets))}</div>` : '';
   const flags = (!change || change.part === 'work') ? e.flags.map(f => `<div class="flag">${esc(f)}</div>`).join('') : '';
   return `<div class="chg">${e.ex.single && !change ? `<div class="chg-name" style="margin-bottom:6px">${esc(e.ex.name)}</div>` : ''}${lines.join('')}${last}${flags}</div>`;
 }
@@ -188,6 +189,9 @@ function progressList() {
     <div class="sub">Every session since ${esc(fmtDay(PROGRAM.historyStart))}, compared with the one before. Tap an exercise.</div></div>${progKey}`;
   html += P.groups.map(g => `<div class="card"><div class="title-l" style="margin-bottom:6px">${esc(g.title)}</div>
     ${g.ids.map(id => progressRow(P.exercises[id])).join('')}</div>`).join('');
+  if (P.backups?.length)
+    html += `<details class="card dropped"><summary>Backup machines (${P.backups.length})</summary>
+      ${P.backups.map(id => progressRow(P.exercises[id])).join('')}</details>`;
   if (P.dropped.length)
     html += `<details class="card dropped"><summary>No longer in the program (${P.dropped.length})</summary>
       ${P.dropped.map(id => progressRow(P.exercises[id])).join('')}</details>`;

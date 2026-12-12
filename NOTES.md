@@ -1,6 +1,6 @@
 # SHAZAM: Project Notes
 
-_Last updated: 2026-11-29 (v3.2.3 checked on the phone, Dec 7 week off)_
+_Last updated: 2026-12-12 (week of Nov 30 checked, Tuesday/Thursday reshuffle, v3.3, Bill starts tapping Send)_
 
 ## Goal
 Bill logs every workout in **Hevy** (since 2026-10-06; StrongSplit retired 2026-10-11). **SHAZAM** reads the workouts from Hevy's API and:
@@ -86,19 +86,21 @@ How we got here: Claude drafted a 3-day and a 4-day option. Bill ran them past C
 | | Hammer Strength Incline Press | 3 x 6-10 |
 | | Seated Machine Lateral Raise | 4 x 8-12 (was 3) |
 | | Overhead Cable Triceps Extension | 4 x 8-12 (was 3) |
-| Tuesday | Lat Pulldown | 4 x 6-10 |
+| Tuesday (new order 2026-12-12, Bill: machines close together) | Lat Pulldown | 4 x 6-10 (reset to 170, 2026-12-12) |
 | | Hammer Strength ISO-Lateral Low Row | 3 x 6-10 |
-| | Lying Leg Curl (new) | 4 x 6-10 (was 3 x 8-12; changed 2026-10-31) |
-| | Reverse Pec Deck | 4 x 8-12 (was 3) |
+| | Machine Hip Thrust (moved from Thursday 2026-12-12) | 2 x 6-10 |
+| | Leg Press + 10 calf raises after each set (moved from Thursday 2026-12-12) | 3 x 6-10 |
+| | Reverse Pec Deck (Hoist machine is the first backup, cable reverse fly second) | 4 x 8-12 (was 3) |
+| | Seated Leg Curl (replaced Lying Leg Curl 2026-12-12; starts at 140) | 4 x 6-10 |
 | | Cable Bicep Curl | 4 x 8-12 (was 2; changed 2026-10-31) |
 | Thursday | Bench Press-Volume | 4 x 6-8 |
 | | Close Grip Lat Pulldown | 3 x 6-10 |
 | | Hammer Strength ISO-Lateral Row | 3 x 8-12 |
-| | Machine Hip Thrust | 2 x 6-10 (was 8-12; changed 2026-10-31) |
+| | ~~Machine Hip Thrust~~ | moved to Tuesday 2026-12-12 |
 | | Arsenal Standing Lateral Raise | 4 x 8-12 (was 3) |
-| | Rope Pushdown (added 2026-10-31) | 3 x 8-12 (was 2; Bill 2026-11-14) |
+| | Triceps Pushdown, V-bar (was "Rope Pushdown" in Hevy; Bill never used the rope; renamed 2026-12-12) | 3 x 8-12 (was 2; Bill 2026-11-14) |
 | | Bayesian Cable Curl (added 2026-10-31) | 2 x 8-12 |
-| | Leg Press + 10 calf raises after each set (moved from Friday 2026-11-07) | 3 x 6-10 (was 2; Bill 2026-11-14) |
+| | ~~Leg Press~~ | moved to Tuesday 2026-12-12 |
 | | ~~Machine Ab Crunch~~ | removed 2026-10-31 |
 | Friday (optional) | Arsenal Reloaded Incline Fly | 3 x 8-12, stop 2 reps short (was 2 sets; Bill 2026-11-07) |
 | | Seated Dip Machine, Hoist ROC-IT (added 2026-11-07) | 3 x 8-12 |
@@ -307,6 +309,34 @@ Why Hevy: StrongSplit has no API (manual export plus a Shortcut after every work
 - **2026-11-29 (after merging PR #21):** Bill checked the phone: header says v3.2.3. Bill added RPE 8 to the last Nov 25 Thursday bench set in Hevy (Claude confirmed it through the API). Thursday bench still holds at 212 (first session after the week off), but from Dec 3 the normal rule applies: 4 x 8 with the last set RPE 8.5 or less goes to 213.
 - **Week of Dec 7: no training (Bill, 2026-11-29).** A week off, like Nov 16. Nothing to change in Hevy. As long as there are 7+ empty days, the first session of each routine after it holds and isn't counted. This week off counts as the next deload.
 
+### Week of Nov 30 checked, Dec 7 week off, v3.3 (2026-12-12, PR from `build/v3.3`)
+- **Workouts:** Monday (Nov 30), Tuesday (Dec 1), Thursday (Dec 2), Friday (Sat Dec 5). Nothing since Dec 5, so the Dec 7 week off has 7+ empty days once Bill trains Dec 13 or later.
+  - Monday: single 251 @ 8; back-offs 231 x 5, 5, 5 @ 9, then 231 x 3 @ 9; Pendulum 10 x 10, 10, 10, 9; Incline 185 x 10, 8, 8; Lateral 80 x 12 x4; Overhead Triceps 57.5 x 12, 12, 11, 9.
+  - Tuesday (Bill's new layout): Lat Pulldown 185 x 7, 7, 7, 7, 6 (RPE 8 to 10); Low Row 190 x 9, 8, 8; Seated Leg Curl 120 x 12, then 130 x 12 x3; Hip Thrust 190 x 10, 8; Leg Press 180 x 9, 9, 170 x 9; Curl 45 x 12 x4. No Rear Delt.
+  - Thursday: Bench 213 x 8, 8, 6, 6; Close Grip 180 x 10 x3; Iso Row 185 x 12, 12, 11; Arsenal 40 x 12, 12, 11, 10; Pushdown 67.5 x 12 x3; Bayesian 25 x 12 x2.
+  - Friday (first Friday after the Nov 16 week off, so everything holds): Fly 150 x 12, 12, 11; Dip 210 x 12, 12, 11; Rear Delt 105 x 12, 11, 10; Skull Crusher 25 x 12 x3; Bayesian 25 x 10, 9.
+- **Side by side done:** SHAZAM matched Claude by hand every week from Nov 9 to Dec 5. **Bill starts tapping Send with v3.3** (decided 2026-12-12).
+- Bill asked why Thursday bench and Rope Pushdown didn't go up for Dec 2: Nov 25 was Thursday's first session after the week off, so it held by the rules. Dec 2 counted: Pushdown to 70, bench holds 213.
+- **Monday bench log fixed:** Bill lifted 231 on Nov 30 (raised it himself, for a sense of progress), but Hevy saved 230 (pre-fill). Claude changed all 4 back-off sets to 231 in Hevy (backup in the session scratchpad). He also changed the Monday routine to 231 on Dec 2. Rules: best set 5, so back-offs **hold at 231**. Claude's view: 1 lb didn't cost the rep, and one 5 instead of 6 isn't a trend.
+- **Decisions (Bill, 2026-12-12):**
+  - **Tuesday/Thursday reshuffle** (Bill's idea: Thursday was too long, Tuesday has more time). Hip Thrust and Leg Press move to Tuesday. Tuesday order (Bill): Lat Pulldown, Low Row, Hip Thrust, Leg Press, Rear Delt, Seated Leg Curl, Cable Curl. Thursday: Bench Volume, Close Grip, Iso Row, Arsenal Lateral, Triceps Pushdown, Bayesian. Claude's caution: quads Monday (Pendulum) then Tuesday (Leg Press); watch Leg Press, and swap days for the two if it keeps stalling.
+  - **Seated Leg Curl replaces Lying Leg Curl** (Claude: seated is the better hamstring exercise). 4 x 6-10, +5, starts at **140** (Dec 1 was 130 x 12).
+  - **Rear Delt stays on Tuesday.** The Hammer machine often has a line. **Hoist rear delt machine is the official first backup**, logged as its own custom Hevy exercise "Rear Delt Fly (Hoist)" (created 2026-12-12). Cable reverse fly second. SHAZAM doesn't set Hoist weights (yet); the Progress tab lists it under "Backup machines".
+  - **Shared progressions: Rear Delt (Tue + Fri) and Bayesian Curl (Thu + Fri).** One chain per exercise: each session builds on the last one, whichever day. Side effect: Bayesian is 25 now (Friday's 25 x 10, 9 came after Thursday's 25 x 12, 12).
+  - **Rope Pushdown is now Hevy's built-in "Triceps Pushdown"** (Bill uses the V-bar). Claude moved the 4 past sessions (Nov 5, 12, 25, Dec 2) to it in Hevy (backup in the session scratchpad).
+  - **Lat Pulldown drops to 170** (planned reset dated Dec 12) and rebuilds to 10s. Stalled at 185 since Nov 3, sets of 6-7. Stick to 4 sets, not 5.
+  - **Overhead Triceps stays 57.5** despite the stall flag (sets 1 and 2 hit 12; only 3 and 4 fade). Look again in early January if still short.
+  - **Bench goal stays "bigger bench"** while Bill loses weight. Bill: "A failure is a failure. I won't change the bar." (Context: Bill is on Zepbound, eating less, losing weight on purpose. Claude: protect muscle with heavy lifting and enough protein; ask his doctor or a dietitian for a protein number. Bench is mostly holding: single 246 to 251 since Oct.)
+- **v3.3 built (Claude's calls, tell Claude to change any):**
+  - Rules track one progression per exercise, not per routine. An exercise logged on another Shazam day is judged by that day's plan, or its home plan if that day doesn't have it (so Hip Thrust and Leg Press keep their Thursday history).
+  - **"Changed in Hevy" fix:** a Hevy weight is only kept if it differs from what was lifted in that routine's last workout (or the exercise wasn't done). Found because Bill's Dec 2 bench edit hid SHAZAM's Lateral Raise 80 to 82.5.
+  - A card's "Last:" line names the other day when the last session was on another routine (e.g. "Last: Dec 5 (Shazam Friday)").
+  - 56 tests.
+- **After merging:** open SHAZAM on the phone (header says v3.3), check each card, then tap Send for all 4 routines. Expected: Monday Lateral 82.5; Tuesday new layout with Lat Pulldown 170, Hip Thrust 190, Leg Press 170, Rear Delt 105, Seated Leg Curl 140, Curl 47.5; Thursday Close Grip 185, Triceps Pushdown 70 (Hip Thrust and Leg Press gone); Friday Rear Delt note. Then Claude reads Hevy back to confirm.
+
+### Future idea: bodyweight from the Hume scale (Bill, 2026-12-12; parked)
+- Bill weighs himself on a Hume scale. No public Hume API found. Hume's app syncs to Apple Health (body weight at least; body fat and muscle mass unclear). SHAZAM is a web page and can't read Apple Health, so it would need an Apple Shortcut or typing it in.
+
 ### Future idea: written coaching summary (Bill, 2026-11-07; not now)
 - Every workout day: a short note per session. What went well last time, what didn't, what to focus on today.
 - First workout of the week: also a review of last week and a big-picture focus for the week ahead.
@@ -340,6 +370,7 @@ Why Hevy: StrongSplit has no API (manual export plus a Shortcut after every work
 - 2026-09-27: The old idea of combining SHAZAM and IRON 300 into one app is dropped. IRON 300's only remaining task is deleting its public data files.
 
 ## Open questions for Bill
+- Next (2026-12-12): merge the v3.3 PR, check the phone shows v3.3, tap Send for all 4 routines, then tell Claude so it can read Hevy back. First session of each routine after the Dec 7 week off holds. Watch Leg Press on Tuesday (quads the day after Pendulum). Overhead Triceps: look again early January.
 - Next (2026-11-29, updated): v3.2.3 merged and checked on the phone. Dec 7 week is a week off (answered). After the week of Nov 30, check targets side by side again (first week with normal rules after the break). That makes about 2 weeks of side by side, so decide then whether Bill starts tapping Send. After the Dec 7 week off, check that the first session of each routine holds (second real test of the 7-day rule).
 - Earlier (2026-11-14): v3.2.2 merged (PR #19) and checked on the phone (header says v3.2.2). Week of Nov 16 is off. After the first workouts of the week of Nov 23, check the targets side by side again (first session of each routine holds weights after the week off).
 - Earlier (2026-11-07): stage 2 built (PR open). Bill: merge, open the Progress tab on the phone, look at Monday bench. Review Claude's calls in "Stage 2 built" and the "small rule calls" in "Stage 1 built" (not reviewed yet). Don't Send yet. Then side by side for 1 to 2 weeks: after each workout Claude works out targets by hand as usual and compares with SHAZAM. Early December: ask Bill about the Dec 7 week. (Deload approach: A, decided 2026-11-07.)
@@ -362,12 +393,13 @@ Why Hevy: StrongSplit has no API (manual export plus a Shortcut after every work
 - [x] Deloads for now: Nov 16 week off is the deload; Dec 7 week to be decided in early December (2026-10-31)
 - [x] Deload approach: option A (2026-11-07)
 - [x] Thursday bench rep range: stays 6-8 (2026-10-31)
-- [ ] Until SHAZAM is built: after each workout, Claude updates the Hevy routines by the rules
+- [x] Until SHAZAM is built: after each workout, Claude updates the Hevy routines by the rules (ends with v3.3: Bill sends)
 - [x] After the Nov 16 week off: Monday back-offs 230, Thursday bench 212, bench notes updated for the new RPE rules (in Hevy 2026-11-14)
 - [ ] Clone `shazam-backup` on the second computer; put the StrongSplit exports and `shazam_export.csv` in it
 - [x] Write the detailed build plan (2026-11-07; see "SHAZAM build plan")
 - [x] Build stage 1: targets and Send to Hevy (2026-11-07, PR from `build/stage-1`)
-- [ ] Side by side 1 to 2 weeks: SHAZAM's targets vs Claude's by hand; then Bill starts tapping Send
+- [x] Side by side: SHAZAM's targets vs Claude's by hand (matched Nov 9 to Dec 5; Bill starts tapping Send with v3.3, 2026-12-12)
+- [ ] Bill: tap Send for all 4 routines after merging v3.3; Claude confirms in Hevy
 - [x] Check on the phone: API key saves, targets load (2026-11-07)
 - [ ] Check on the phone: app opens offline
 - [x] Build stage 2: progressive overload view (list plus chart) (2026-11-07, PR from `build/stage-2`)

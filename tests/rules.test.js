@@ -10,7 +10,9 @@ import { computeTargets, buildRoutineBody, diffRoutine, keptInHevy, lbToKg, kgTo
 
 const routine = key => PROGRAM.routines.find(r => r.key === key);
 const exId = (key, name) => {
-  const ex = routine(key).exercises.find(e => e.name.toLowerCase().includes(name.toLowerCase()));
+  const find = r => r.exercises.find(e => e.name.toLowerCase().includes(name.toLowerCase()));
+  // An exercise that moved to another day is still found (Hip Thrust logged on Thursdays before Dec 12).
+  const ex = find(routine(key)) ?? PROGRAM.routines.map(find).find(Boolean);
   if (!ex) throw new Error(`no ${name} in ${key}`);
   return ex.id;
 };
@@ -53,7 +55,7 @@ const NOV2 = [
   workout('2026-11-03', 'tuesday', {
     'Lat Pulldown': '185x10@10, 185x9@9.5, 185x7@10, 185x7@10',
     'Low Row': '180x10, 180x10, 180x10',
-    'Leg Curl': '95x10, 95x10, 95x10, 95x10',
+    '#B8127AD1': '95x10, 95x10, 95x10, 95x10', // Lying Leg Curl: replaced by Seated on Dec 12
     'Rear Delt': '100x12, 100x12, 100x12, 100x9',
     'Bicep': '42.5x12, 42.5x12, 42.5x12, 42.5x12',
   }),
@@ -63,7 +65,7 @@ const NOV2 = [
     'Iso-Lateral Row': '180x12, 180x12, 180x11',
     'Hip Thrust': '160x10, 160x10',
     'Arsenal': '37.5x12, 37.5x12, 37.5x10, 37.5x10',
-    'Rope': '65x12, 65x12',
+    'Pushdown': '65x12, 65x12',
     'Bayesian': '20x10, 20x10',
   }),
   workout('2026-11-06', 'friday', {
@@ -80,9 +82,10 @@ test('week of Nov 2 gives the same targets Claude set in Hevy on Nov 7', () => {
   const out = computeTargets(PROGRAM, NOV2, '2026-11-07');
   const want = {
     monday: { 'Bench Press': 237, 'Pendulum': 10, 'Incline Chest': 180, 'Lateral Raise': 80, 'Overhead': 57.5 },
-    tuesday: { 'Lat Pulldown': 185, 'Low Row': 185, 'Leg Curl': 100, 'Rear Delt': 100, 'Bicep': 45 },
-    thursday: { 'Bench Press-Volume': 217, 'Close Grip': 180, 'Iso-Lateral Row': 180, 'Hip Thrust': 170,
-      'Arsenal': 37.5, 'Rope': 67.5, 'Bayesian': 20, 'Leg Press': 150 },
+    // (Lying Leg Curl 100 is no longer in the program; Hip Thrust and Leg Press moved to Tuesday on Dec 12)
+    tuesday: { 'Lat Pulldown': 185, 'Low Row': 185, 'Hip Thrust': 170, 'Leg Press': 150, 'Rear Delt': 100, 'Bicep': 45 },
+    thursday: { 'Bench Press-Volume': 217, 'Close Grip': 180, 'Iso-Lateral Row': 180,
+      'Arsenal': 37.5, 'Pushdown': 67.5, 'Bayesian': 20 },
     friday: { 'Incline Fly': 150, 'Seated Dip': 205, 'Skullcrusher': 20, 'Rear Delt': 100, 'Bayesian': 20 },
   };
   for (const [key, exs] of Object.entries(want))
@@ -100,7 +103,7 @@ test('Nov 2 bench back-offs 237 x 6, 5, 5 at RPE 9.5+ hold, and say why', () => 
 
 test('reasons read plainly', () => {
   const out = computeTargets(PROGRAM, NOV2, '2026-11-07');
-  assert.equal(target(out, 'thursday', 'Rope').reason, 'Every set hit 12');
+  assert.equal(target(out, 'thursday', 'Pushdown').reason, 'Every set hit 12');
   assert.equal(target(out, 'tuesday', 'Lat Pulldown').reason, 'Holds: set 2 had 9, needs 10');
   assert.match(target(out, 'thursday', 'Bench Press-Volume').reason, /Last set RPE 9.5: holds/);
   assert.equal(target(out, 'friday', 'Skullcrusher').kind, 'start');
@@ -147,7 +150,7 @@ test('cut short: weight stays, and it does not count as a miss or break a miss s
 test('an exercise not done (or swapped out) keeps its target', () => {
   const w = [workout('2026-11-03', 'tuesday', { 'Low Row': '180x10, 180x10, 180x10' })];
   const out = computeTargets(PROGRAM, w, '2026-11-04');
-  assert.equal(target(out, 'tuesday', 'Leg Curl').weight, 50);
+  assert.equal(target(out, 'tuesday', 'Leg Curl').weight, 140);
   assert.equal(target(out, 'tuesday', 'Leg Curl').kind, 'start');
 });
 
@@ -167,8 +170,8 @@ test('weight lowered partway but every set hit the top: up one jump (Nov 9 Pendu
 });
 
 test('weight raised after a too-easy first set: the rules start from what was lifted', () => {
-  const w = [workout('2026-11-05', 'thursday', { 'Rope': '50x15, 65x12' })];
-  assert.equal(target(computeTargets(PROGRAM, w, '2026-11-06'), 'thursday', 'Rope').weight, 67.5);
+  const w = [workout('2026-11-05', 'thursday', { 'Pushdown': '50x15, 65x12' })];
+  assert.equal(target(computeTargets(PROGRAM, w, '2026-11-06'), 'thursday', 'Pushdown').weight, 67.5);
 });
 
 test('extra sets beyond the plan are ignored', () => {
@@ -238,7 +241,7 @@ test('7 empty days is a week off (Fri Nov 13 to Sat Nov 21, the real one)', () =
     workout('2026-11-21', 'monday', { 'Incline Chest': '185x8, 185x8, 185x8' }),
     workout('2026-11-25', 'thursday', { 'Hip Thrust': '190x10, 190x10' }),
   ];
-  const t = target(computeTargets(PROGRAM, w, '2026-11-29'), 'thursday', 'Hip Thrust');
+  const t = target(computeTargets(PROGRAM, w, '2026-11-29'), 'tuesday', 'Hip Thrust');
   assert.equal(t.kind, 'break');
   assert.equal(t.weight, 190);
 });
@@ -358,8 +361,8 @@ test('routine body: warm-ups, single, rep ranges, kg, notes and rest from the pr
 
 test('overrides change what gets sent', () => {
   const out = computeTargets(PROGRAM, NOV2, '2026-11-07');
-  const body = buildRoutineBody(routine('thursday'), out[2], null, { '94B7239B': { weight: 70 } });
-  const rope = body.routine.exercises.find(e => e.exercise_template_id === '94B7239B');
+  const body = buildRoutineBody(routine('thursday'), out[2], null, { '93A552C6': { weight: 70 } });
+  const rope = body.routine.exercises.find(e => e.exercise_template_id === '93A552C6');
   assert.equal(kgToLb(rope.sets[0].weight_kg), 70);
 });
 
@@ -397,9 +400,9 @@ test('diff: lists weight changes and Hevy rewriting the routine structure', () =
 test('kept in Hevy: a change made after the last workout stands, one written by the workout does not', () => {
   const out = computeTargets(PROGRAM, NOV2, '2026-11-07');
   const r = routine('thursday');
-  const hevy = asHevy(buildRoutineBody(r, out[2], null, { '94B7239B': { weight: 70 } }));
+  const hevy = asHevy(buildRoutineBody(r, out[2], null, { '93A552C6': { weight: 70 } }));
   hevy.updated_at = '2026-11-07T20:00:00Z'; // sent on Nov 7, after the Nov 5 workout
-  assert.deepEqual(keptInHevy(r, out[2], hevy, NOV2), { '94B7239B': { weight: 70 } });
+  assert.deepEqual(keptInHevy(r, out[2], hevy, NOV2), { '93A552C6': { weight: 70 } });
   hevy.updated_at = '2026-11-05T22:00:30Z'; // Hevy's own rewrite when the workout was saved
   assert.deepEqual(keptInHevy(r, out[2], hevy, NOV2), {});
 });
@@ -407,11 +410,11 @@ test('kept in Hevy: a change made after the last workout stands, one written by 
 test('kept in Hevy: a planned reset dated after the change still shows', () => {
   const out = computeTargets(PROGRAM, NOV2, '2026-11-16');
   const r = routine('monday');
-  const hevy = asHevy(buildRoutineBody(r, out[0], null, { '79D0BB3A': { weight: 237 } }));
+  const hevy = asHevy(buildRoutineBody(r, out[0], null, { '79D0BB3A': { weight: 236 } }));
   hevy.updated_at = '2026-11-07T20:00:00Z';
   assert.deepEqual(keptInHevy(r, out[0], hevy, NOV2), {});
   hevy.updated_at = '2026-11-16T15:00:00Z'; // Bill changed it again after the reset date: his number stands
-  assert.deepEqual(keptInHevy(r, out[0], hevy, NOV2), { '79D0BB3A': { weight: 237 } });
+  assert.deepEqual(keptInHevy(r, out[0], hevy, NOV2), { '79D0BB3A': { weight: 236 } });
 });
 
 test('fmtSets', () => {
@@ -419,14 +422,81 @@ test('fmtSets', () => {
   assert.equal(fmtSets([{ w: 75, r: 12 }, { w: 105, r: 10 }]), '75 x 12, 105 x 10');
 });
 
-test('set count changes count from their date: Rope Pushdown 2 sets before Nov 12, 3 after', () => {
+test('set count changes count from their date: Triceps Pushdown 2 sets before Nov 12, 3 after', () => {
   const w = [
-    workout('2026-11-05', 'thursday', { 'Rope': '65x12, 65x12' }),
-    workout('2026-11-12', 'thursday', { 'Rope': '67.5x12, 67.5x12, 67.5x8' }),
+    workout('2026-11-05', 'thursday', { 'Pushdown': '65x12, 65x12' }),
+    workout('2026-11-12', 'thursday', { 'Pushdown': '67.5x12, 67.5x12, 67.5x8' }),
   ];
-  const nov5 = target(computeTargets(PROGRAM, w.slice(0, 1), '2026-11-06'), 'thursday', 'Rope');
+  const nov5 = target(computeTargets(PROGRAM, w.slice(0, 1), '2026-11-06'), 'thursday', 'Pushdown');
   assert.equal(nov5.weight, 67.5); // 2 sets was the full plan then, not cut short
-  const nov12 = target(computeTargets(PROGRAM, w, '2026-11-13'), 'thursday', 'Rope');
+  const nov12 = target(computeTargets(PROGRAM, w, '2026-11-13'), 'thursday', 'Pushdown');
   assert.equal(nov12.weight, 67.5);
   assert.match(nov12.reason, /set 3 had 8, needs 12/);
+});
+
+// ---------- Dec 12 changes (v3.3) ----------
+
+test('shared progression: Rear Delt on Friday builds on Tuesday, and Tuesday on Friday', () => {
+  const w = [
+    workout('2026-12-15', 'tuesday', { 'Rear Delt': '105x12, 105x12, 105x12, 105x12' }),
+  ];
+  const out = computeTargets(PROGRAM, w, '2026-12-16');
+  assert.equal(target(out, 'tuesday', 'Rear Delt').weight, 107.5);
+  assert.equal(target(out, 'friday', 'Rear Delt').weight, 107.5);
+  // Friday is 3 sets, judged by Friday's plan
+  w.push(workout('2026-12-18', 'friday', { 'Rear Delt': '107.5x12, 107.5x12, 107.5x12' }));
+  const out2 = computeTargets(PROGRAM, w, '2026-12-19');
+  assert.equal(target(out2, 'tuesday', 'Rear Delt').weight, 110);
+  assert.match(target(out2, 'tuesday', 'Rear Delt').reason, /Every set hit 12/);
+  assert.equal(target(out2, 'tuesday', 'Rear Delt').last.routineKey, 'friday');
+});
+
+test('shared progression: Bayesian Curl misses count across Thursday and Friday', () => {
+  const w = [
+    workout('2026-12-17', 'thursday', { 'Bayesian': '27.5x10, 27.5x7' }),
+    workout('2026-12-18', 'friday', { 'Bayesian': '27.5x9, 27.5x6' }),
+  ];
+  const t = target(computeTargets(PROGRAM, w, '2026-12-19'), 'thursday', 'Bayesian');
+  assert.equal(t.kind, 'down');
+  assert.equal(t.weight, 25);
+});
+
+test('moved exercise keeps its history: Hip Thrust and Leg Press done on Thursdays count on Tuesday', () => {
+  const w = [
+    workout('2026-11-05', 'thursday', { 'Hip Thrust': '160x10, 160x10', 'Leg Press': '150x10, 150x10' }),
+    workout('2026-11-10', 'tuesday', { 'Hip Thrust': '170x10, 170x10', 'Leg Press': '160x10, 160x9' }),
+  ];
+  const out = computeTargets(PROGRAM, w, '2026-11-11');
+  assert.equal(target(out, 'tuesday', 'Hip Thrust').weight, 180);
+  assert.equal(target(out, 'tuesday', 'Leg Press').weight, 160);
+});
+
+test('Dec 12 planned resets: Lat Pulldown 170, Seated Leg Curl starts at 140', () => {
+  const w = [
+    workout('2026-12-01', 'tuesday', {
+      'Lat Pulldown': '185x7@8, 185x7@9, 185x7@9.5, 185x7@10, 185x6@10',
+      'Leg Curl': '120x12, 130x12, 130x12, 130x12',
+    }),
+  ];
+  assert.equal(target(computeTargets(PROGRAM, w, '2026-12-11'), 'tuesday', 'Lat Pulldown').weight, 185);
+  const out = computeTargets(PROGRAM, w, '2026-12-12');
+  const lat = target(out, 'tuesday', 'Lat Pulldown');
+  assert.equal(lat.weight, 170);
+  assert.equal(lat.kind, 'reset');
+  assert.equal(target(out, 'tuesday', 'Leg Curl').weight, 140);
+});
+
+test('kept in Hevy: only weights really changed after the workout stand (Dec 2 Monday: bench 231, Lateral untouched)', () => {
+  const nov30 = workout('2026-11-30', 'monday', {
+    'Bench Press': 'w135x10, 251x1@8, 230x5, 230x5, 230x5@9, 230x3@9',
+    'Lateral Raise': '80x12, 80x12, 80x12, 80x12',
+  });
+  nov30.created_at = '2026-12-01T00:04:53Z';
+  const out = computeTargets(PROGRAM, [nov30], '2026-12-02');
+  const r = routine('monday');
+  assert.equal(target(out, 'monday', 'Lateral Raise').weight, 82.5);
+  // Hevy copied the workout (Lateral 80, bench 230), then Bill changed the back-offs to 231 on Dec 2
+  const hevy = asHevy(buildRoutineBody(r, out[0], null, { '79D0BB3A': { weight: 231 }, 'D5D0354D': { weight: 80 } }));
+  hevy.updated_at = '2026-12-02T22:25:17Z';
+  assert.deepEqual(keptInHevy(r, out[0], hevy, [nov30]), { '79D0BB3A': { weight: 231 } });
 });

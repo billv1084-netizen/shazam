@@ -11,7 +11,8 @@ import { buildProgress, chartPoints } from '../progress.js';
 
 const routine = key => PROGRAM.routines.find(r => r.key === key);
 const exId = (key, name) => {
-  const ex = routine(key).exercises.find(e => e.name.toLowerCase().includes(name.toLowerCase()));
+  const find = r => r.exercises.find(e => e.name.toLowerCase().includes(name.toLowerCase()));
+  const ex = find(routine(key)) ?? PROGRAM.routines.map(find).find(Boolean);
   if (!ex) throw new Error(`no ${name} in ${key}`);
   return ex.id;
 };
@@ -191,12 +192,29 @@ test('workouts before the history start are left out', () => {
 
 test('an old session with the old set count is not shown as cut short', () => {
   const p = buildProgress(PROGRAM, [
-    workout('2026-11-05', 'thursday', { 'Rope': '65x12, 65x12' }),
-    workout('2026-11-12', 'thursday', { 'Rope': '67.5x12, 67.5x12, 67.5x8' }),
+    workout('2026-11-05', 'thursday', { 'Pushdown': '65x12, 65x12' }),
+    workout('2026-11-12', 'thursday', { 'Pushdown': '67.5x12, 67.5x12, 67.5x8' }),
   ]);
-  const h = Object.values(p.exercises ?? p).flat().find(x => x?.id === exId('thursday', 'Rope'));
+  const h = Object.values(p.exercises ?? p).flat().find(x => x?.id === exId('thursday', 'Pushdown'));
   const nov12 = h.sessions.find(s => s.day === '2026-11-12');
   assert.equal(h.sessions.find(s => s.day === '2026-11-05').plan, 2);
   assert.equal(nov12.plan, 3);
   assert.notEqual(nov12.kind, 'short');
+});
+
+test('the Hoist backup gets its own section, not "no longer in the program"', () => {
+  const p = buildProgress(PROGRAM, [workout('2026-12-15', 'tuesday', { '#c9a347af-ccfb-4903-a5a0-3d630a071652': '90x12, 90x12' })]);
+  assert.deepEqual(p.dropped, []);
+  assert.deepEqual(p.backups, ['c9a347af-ccfb-4903-a5a0-3d630a071652']);
+  assert.equal(p.exercises[p.backups[0]].name, 'Rear Delt Fly (Hoist)');
+});
+
+test('Hip Thrust done on Thursday before the move is judged by its plan, not left unjudged', () => {
+  const p = buildProgress(PROGRAM, [
+    workout('2026-11-05', 'thursday', { 'Hip Thrust': '160x10, 160x10' }),
+    workout('2026-11-12', 'thursday', { 'Hip Thrust': '170x10' }),
+  ]);
+  const h = p.exercises[exId('tuesday', 'Hip Thrust')];
+  assert.equal(h.sessions[1].plan, 2);
+  assert.equal(h.sessions[1].kind, 'skip'); // cut short: 1 of 2 sets
 });

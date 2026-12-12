@@ -13,6 +13,9 @@
 //   note    coaching note shown in Hevy
 //   warmups [weight, reps] pairs (bench only, fixed)
 //   single  Monday heavy single: { start, up, down } (lb up after two easy weeks, down after RPE 9+)
+//
+// An exercise in two routines (Rear Delt, Bayesian Curl) has one shared progression:
+// each session builds on the last one, whichever day it was.
 
 export const PROGRAM = {
   // SHAZAM replays every workout from this date (first week of the post-football program).
@@ -76,14 +79,25 @@ export const PROGRAM = {
           note: 'SHAZAM: Set at 6. Up 5 when every set hits 10.',
         },
         {
-          id: 'B8127AD1', name: 'Lying Leg Curl (Machine)', rule: 'strict',
-          sets: 4, reps: [6, 10], jump: 5, start: 50, rest: 120,
-          note: 'SHAZAM: Up 5 when every set hits 10.',
+          id: '68CE0B9B', name: 'Hip Thrust (Machine)', rule: 'strict',
+          sets: 2, reps: [6, 10], jump: 10, start: 160, rest: 0,
+          note: 'SHAZAM: Up 10 when every set hits 10. Pause 1 second at the top.',
+        },
+        {
+          id: 'C7973E0E', name: 'Leg Press (Machine)', rule: 'strict',
+          sets: 3, reps: [6, 10], jump: 10, start: 150, rest: 120,
+          setsBefore: { '2026-11-12': 2 }, // was 2 sets until Thursday Nov 12 (Bill, 2026-11-14)
+          note: 'SHAZAM: Each set is 10 leg presses, then 10 calf raises on the leg press. Up 10 when every set hits 10. Legs are tired after hip thrusts, so lower the weight if needed and log what you lifted.',
         },
         {
           id: 'D8281C62', name: 'Rear Delt Reverse Fly (Machine)', rule: 'strict',
           sets: 4, reps: [8, 12], jump: 2.5, start: 100, rest: 120,
-          note: 'SHAZAM: Set at 4. Up 2.5 when every set hits 12. Strict, squeeze at the back.',
+          note: 'SHAZAM: Set at 4. Up 2.5 when every set hits 12. Strict, squeeze at the back. Hammer taken? Swap to Rear Delt Fly (Hoist) in Hevy. Both taken? Cable reverse fly.',
+        },
+        {
+          id: '11A123F3', name: 'Seated Leg Curl (Machine)', rule: 'strict',
+          sets: 4, reps: [6, 10], jump: 5, start: 140, rest: 120,
+          note: 'SHAZAM: Up 5 when every set hits 10. First day at 140: if set 1 is 13+ reps or under 6, change the weight and log what you lifted.',
         },
         {
           id: 'ADA8623C', name: 'Bicep Curl (Cable)', rule: 'strict',
@@ -114,17 +128,12 @@ export const PROGRAM = {
           note: 'SHAZAM: Up 5 when every set hits 12.',
         },
         {
-          id: '68CE0B9B', name: 'Hip Thrust (Machine)', rule: 'strict',
-          sets: 2, reps: [6, 10], jump: 10, start: 160, rest: 0,
-          note: 'SHAZAM: Up 10 when every set hits 10. Pause 1 second at the top.',
-        },
-        {
           id: '8f47b6be-0ab8-4f3e-a22d-b45219bad2f9', name: 'Standing Lateral Raise (Arsenal)', rule: 'strict',
           sets: 4, reps: [8, 12], jump: 2.5, start: 37.5, rest: 120,
           note: 'SHAZAM: Up 2.5 when every set hits 12. Strict, no swinging.',
         },
         {
-          id: '94B7239B', name: 'Triceps Rope Pushdown', rule: 'strict',
+          id: '93A552C6', name: 'Triceps Pushdown', rule: 'strict',
           sets: 3, reps: [8, 12], jump: 2.5, start: 50, rest: 120,
           setsBefore: { '2026-11-12': 2 }, // was 2 sets until Thursday Nov 12 (Bill, 2026-11-14)
           note: 'SHAZAM: Up 2.5 when every set hits 12. Elbows pinned at your sides. Check the wrist the next morning. Using V Bar. Not rope.',
@@ -133,12 +142,6 @@ export const PROGRAM = {
           id: 'cf54d5eb-7a05-4f18-9dc6-eb2d61922b55', name: 'Bayesian Cable Curl', rule: 'strict',
           sets: 2, reps: [8, 12], jump: 2.5, start: 15, rest: 120,
           note: 'SHAZAM: Log the weight for one arm. Up 2.5 when every set hits 12 with both arms. Face away from the cable so the arm starts behind you.',
-        },
-        {
-          id: 'C7973E0E', name: 'Leg Press (Machine)', rule: 'strict',
-          sets: 3, reps: [6, 10], jump: 10, start: 150, rest: 120,
-          setsBefore: { '2026-11-12': 2 }, // was 2 sets until Thursday Nov 12 (Bill, 2026-11-14)
-          note: 'SHAZAM: Each set is 10 leg presses, then 10 calf raises on the leg press. Up 10 when every set hits 10. Legs are tired after hip thrusts, so lower the weight if needed and log what you lifted.',
         },
       ],
     },
@@ -165,7 +168,7 @@ export const PROGRAM = {
         {
           id: 'D8281C62', name: 'Rear Delt Reverse Fly (Machine)', rule: 'strict',
           sets: 3, reps: [8, 12], jump: 2.5, start: 100, rest: 120,
-          note: "SHAZAM: Set at 4. Up 2.5 when every set hits 12. Strict, squeeze at the back. Machine taken? Swap to the cable reverse fly in Hevy (don't log cable weights here).",
+          note: "SHAZAM: Set at 4. Up 2.5 when every set hits 12. Strict, squeeze at the back. Hammer taken? Swap to Rear Delt Fly (Hoist) in Hevy. Both taken? Cable reverse fly.",
         },
         {
           id: 'cf54d5eb-7a05-4f18-9dc6-eb2d61922b55', name: 'Bayesian Cable Curl', rule: 'strict',
@@ -183,5 +186,17 @@ export const PROGRAM = {
       reason: 'Planned reset after the week off' },
     { date: '2026-11-16', routine: 'thursday', exercise: '296dae56-9dd3-4e69-a755-5466bf53922d', weight: 212,
       reason: 'Planned reset after the week off' },
+    // Stalled at 185 since Nov 3 (sets of 6-7). Rebuild to 10s (Bill, 2026-12-12).
+    { date: '2026-12-12', routine: 'tuesday', exercise: '6A6C31A5', weight: 170,
+      reason: 'Planned reset: stalled at 185, rebuild to 10s' },
+    // Replaces Lying Leg Curl (Bill, 2026-12-12). Dec 1 was 130 x 12, too light for 6-10.
+    { date: '2026-12-12', routine: 'tuesday', exercise: '11A123F3', weight: 140,
+      reason: 'Starting weight for Seated Leg Curl' },
+  ],
+
+  // Stand-ins for a busy machine. Logged as their own exercise in Hevy so the main machine's
+  // history stays clean. SHAZAM doesn't set their weights; the Progress tab lists them on their own.
+  backups: [
+    { id: 'c9a347af-ccfb-4903-a5a0-3d630a071652', name: 'Rear Delt Fly (Hoist)', for: 'D8281C62' },
   ],
 };

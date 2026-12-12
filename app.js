@@ -3,8 +3,9 @@ import { PROGRAM } from './program.js';
 import { computeTargets, diffRoutine, buildRoutineBody, keptInHevy, fmtSets, localDay } from './rules.js';
 import { Hevy } from './hevy.js';
 import { buildProgress, chartPoints } from './progress.js';
+import { SUMMARIES } from './summaries.js';
 
-const VERSION = 'v3.3.1';
+const VERSION = 'v3.4';
 const KEY_STORE = 'shazam_hevy_key';
 
 const $ = id => document.getElementById(id);
@@ -460,10 +461,36 @@ function confirmModal(title, body, ok) {
   $('modal-no').onclick = () => $('modal').classList.remove('on');
 }
 
+// ---------- week ----------
+
+const fmtWeek = day => {
+  const [y, m, d] = day.split('-').map(Number);
+  return 'Week of ' + new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+};
+
+function summaryBody(w) {
+  return `<div class="sub">Looks back at ${esc(w.reviewed)}</div>` + w.sections.map(sec => `
+    <div class="w-sec"><div class="w-head">${esc(sec.title)}</div>
+      ${sec.items.map(it => Array.isArray(it)
+        ? `<div class="w-item"><b>${esc(it[0])}:</b> ${esc(it[1])}</div>`
+        : `<div class="w-item">${esc(it)}</div>`).join('')}</div>`).join('');
+}
+
+function renderWeek() {
+  const [latest, ...older] = SUMMARIES;
+  if (!latest) { $('page-week').innerHTML = '<div class="empty">No weekly summary yet. Ask Claude for one.</div>'; return; }
+  $('page-week').innerHTML = `
+    <div class="card"><div class="title-l">${esc(fmtWeek(latest.week))}</div>${summaryBody(latest)}</div>
+    ${older.length ? `<div class="card"><div class="title-l" style="margin-bottom:4px">Earlier weeks</div>
+      ${older.map(w => `<details class="dropped w-old"><summary>${esc(fmtWeek(w.week))}</summary>${summaryBody(w)}</details>`).join('')}</div>` : ''}
+    <div class="sub" style="text-align:center;margin:4px 0 14px">Written by Claude. Ask for a new one before the first workout of the week.</div>`;
+}
+
 function showPage(p) {
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.pg === p));
   document.querySelectorAll('.page').forEach(x => x.classList.toggle('active', x.id === 'page-' + p));
   if (p === 'targets') renderTargets();
+  if (p === 'week') renderWeek();
   if (p === 'progress') renderProgress();
   if (p === 'plates') renderPlates();
   if (p === 'settings') renderSettings();

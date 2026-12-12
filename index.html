@@ -116,6 +116,13 @@ input.edited{border-color:var(--bolt-deep);background:#FFFBEC;}
 .mk{font-size:11px;}
 .dropped summary{font-family:'Bebas Neue';font-size:22px;letter-spacing:.5px;color:var(--ink);cursor:pointer;}
 .dropped[open] summary{margin-bottom:6px;}
+/* week */
+.w-sec{border-top:1px solid var(--border);margin-top:12px;padding-top:10px;}
+.w-head{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:6px;}
+.w-item{font-size:14px;line-height:1.5;margin-bottom:7px;}
+.w-item b{color:var(--ink);}
+.w-old{border-top:1px solid var(--border);padding:10px 0 2px;}
+.w-old summary{font-size:20px;}
 .s-row{padding:11px 0;border-top:1px solid var(--border);}
 .s-row:first-child{border-top:none;}
 .s-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;}
@@ -174,6 +181,7 @@ rect.c-hit.on{fill:rgba(26,68,200,.08);}
 
 <div class="nav">
   <button class="nav-btn active" data-pg="targets">Targets</button>
+  <button class="nav-btn" data-pg="week">Week</button>
   <button class="nav-btn" data-pg="progress">Progress</button>
   <button class="nav-btn" data-pg="plates">Plates</button>
   <button class="nav-btn" data-pg="settings">Settings</button>
@@ -181,6 +189,7 @@ rect.c-hit.on{fill:rgba(26,68,200,.08);}
 
 <div class="wrap">
   <div class="page active" id="page-targets"></div>
+  <div class="page" id="page-week"></div>
   <div class="page" id="page-progress"></div>
   <div class="page" id="page-plates"></div>
   <div class="page" id="page-settings"></div>

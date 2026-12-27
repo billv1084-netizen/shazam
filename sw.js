@@ -1,6 +1,6 @@
 // SHAZAM service worker: lets the app open offline. Network first, so a new
 // version always shows up as soon as it's deployed.
-const CACHE = 'shazam-v3.4';
+const CACHE = 'shazam-v3.5';
 const SHELL = ['./', 'index.html', 'app.js', 'rules.js', 'progress.js', 'program.js', 'summaries.js', 'hevy.js', 'manifest.json', 'icon-180.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

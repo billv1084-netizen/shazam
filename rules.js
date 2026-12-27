@@ -50,6 +50,16 @@ export function setsOn(ex, day) {
   return n;
 }
 
+// The recovery window a day falls in (program.recovery), or null.
+export function recoveryOn(program, day) {
+  return (program.recovery ?? []).find(r => day >= r.from && day <= r.to) ?? null;
+}
+const shortDay = day => {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+};
+export const recoveryText = r => `${r.reason} (${shortDay(r.from)} to ${shortDay(r.to)})`;
+
 const total = sets => sets.reduce((a, s) => a + s.r, 0);
 const setNo = i => `set ${i + 1}`;
 
@@ -262,6 +272,15 @@ export function computeTargets(program, workouts, today) {
       applyResets(program, ex, st, day);
       const sets = loggedSets(w, ex.id);
       if (!sets.length) continue; // not done (or swapped out): ignored
+      const rec = recoveryOn(program, day);
+      if (rec) {
+        // Not judged: the target, streaks and history stay as they were before the window.
+        const why = `${recoveryText(rec)}: not judged, target stays`;
+        st.result = { kind: 'recovery', reason: why, flags: [],
+          single: ex.single ? { weight: st.single, reason: why } : undefined };
+        st.last = { day, sets, workoutId: w.id, routineKey: routine.key, routineTitle: routine.title };
+        continue;
+      }
       const exNow = { ...ex, sets: setsOn(ex, day) };
       const res = EVAL[ex.rule](exNow, st, sets, { afterBreak });
       const flags = [];

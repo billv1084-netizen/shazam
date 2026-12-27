@@ -1,6 +1,6 @@
 # SHAZAM: Project Notes
 
-_Last updated: 2026-12-12 (v3.3 and v3.3.1 sent and confirmed in Hevy; weekly summary started; v3.4 Week tab)_
+_Last updated: 2026-12-27 (sick after the business trip; v3.5 recovery window, Dec 15 to Jan 10)_
 
 ## Goal
 Bill logs every workout in **Hevy** (since 2026-10-06; StrongSplit retired 2026-10-11). **SHAZAM** reads the workouts from Hevy's API and:
@@ -359,6 +359,27 @@ Why Hevy: StrongSplit has no API (manual export plus a Shortcut after every work
 - First workout of the week: also a review of last week and a big-picture focus for the week ahead.
 - To decide later: written by SHAZAM from fixed rules (free, predictable, sounds like a checklist) or by an AI such as Claude through Anthropic's API (reads like a coach, small cost per use, needs an API key kept safe; a phone web page can't hide a key by itself, so it needs extra setup).
 
+### Sick after the business trip, v3.5 recovery window (2026-12-27, PR from `build/v3.5-recovery-window`)
+- **What happened (Bill, 2026-12-27):** Bill got sick after a business trip. One workout before he got sick (Mon Dec 14), then two the first week back (Mon Dec 21, Tue Dec 22), still very tired. No Thursday or Friday since Dec 5. Bill has been on Zepbound about 6 weeks (since mid-November). Workouts felt "exceedingly bad"; not sure if the illness or the weight loss.
+- **What Hevy shows:**
+  - Dec 14 Monday: single 251 @ 9; back-offs 231 x 3, 3, 2 (was 231 x 5); Pendulum 10 x 10, 9, 8, 8; Incline 185 x 8, 7, 7; Lateral 82.5 x 11, 10, 10, 10; Overhead Triceps 57.5 x 12, 12, 12, 10.
+  - Dec 21 Monday: single 245 @ 8.5; Bill dropped the back-offs to 205 himself, 205 x 5 x5 @ 8 to 9; Pendulum 10 x 7 x3; Incline 180 x 7, 6, 6; Lateral 82.5 x 11, 11, 9, 8; Overhead Triceps 55 x 12, 10, 10, 10.
+  - Dec 22 Tuesday: Lat Pulldown 170 x 7 x4; Low Row 180 x 8 x3; Hip Thrust 180 x 10, 8; Leg Press 180 x 8 x3; Rear Delt 105 x 12, 12, 10, 10; Seated Leg Curl 130 x 10, then 150 x 10 x3; Curl 47.5 x 8 x4.
+- **Claude's read:** the heavy single barely moved (251 to 245); stamina is what dropped (sets of 5 to 12, reps fading across sets). Typical after illness and in a calorie deficit. Probably both the illness and Zepbound; can't separate them. Red flags after being sick (chest pain, racing or irregular heartbeat, short of breath out of proportion): stop and call the doctor. Protein matters more now; get a number from the doctor or a dietitian.
+- **Decided (Bill, Claude's pick, option A):** the sick weeks don't count. Targets stay at the pre-illness numbers, Bill lifts what he can, nothing counts toward stalls, misses or drops. Turned down: B (reset lower from the Dec 21 numbers) and C (let the rules run, which would lower weights from sick sessions).
+  - **End point:** normal rules return once a session gets close to the pre-illness numbers, or after 2 weeks (Jan 10), whichever comes first. **If Bill is still well short by Jan 10, that points to Zepbound being the bigger factor: switch to B** (reset lower and rebuild).
+- **Decided (Bill): built into SHAZAM, not done by hand.** `program.js` has a new `recovery` list: `{ from: '2026-12-15', to: '2027-01-10', reason: 'Recovery' }` (label just says "Recovery"; the repo is public, so no health details. Bill, 2026-12-27: say "sick", not the illness name). To end it early, change `to` (Claude, through a PR).
+- **v3.5 built (Claude's calls, tell Claude to change any):**
+  - A session inside the window: target, single, streaks and history stay as they were. The card says "Recovery (Dec 15 to Jan 10): not judged, target stays", and "Last:" still shows what was lifted. Planned resets still apply.
+  - Progress tab: sessions in the window show "Not judged: Recovery (Dec 15 to Jan 10)" (hollow dot). The first session after the window is compared with the last one before it.
+  - A week off that ends inside the window is covered by the window, so the first session after the window is judged normally (no extra hold).
+  - Dec 14 stays outside the window. Checked on the real data: starting the window Dec 14 gives the same targets.
+  - Side effect: Seated Leg Curl stays 140 and Leg Press 170, even though Bill did 150 x 10 and 180 x 8 on Dec 22. Fine by the rule ("targets stay"); they catch up after Jan 10.
+  - 61 tests (3 new; 2 old shared-progression tests now use a copy of the program with no window, because their made-up dates fall inside it).
+- **Targets with v3.5 (real data, 2026-12-27):** Monday single 251, back-offs 231, Incline 185, Overhead Triceps 57.5, Lateral 82.5, Pendulum 10. Tuesday Lat Pulldown 170, Low Row 190, Hip Thrust 190, Leg Press 170, Rear Delt 105, Seated Leg Curl 140, Curl 47.5. Thursday and Friday unchanged (not done since Dec 5). Without the window it would have been back-offs 205, single 245, Incline 180, Overhead Triceps 55, Low Row 180, Hip Thrust 180.
+- **After merging:** phone header says v3.5. Monday and Tuesday show "Needs sending". Tap Send on both (Hevy has the Dec 21 and 22 numbers in them now). Then tell Claude so it can read Hevy back.
+- **Week of Dec 28:** lift what you can; numbers under the targets are expected and don't count. Claude checks after each week whether a session got close to the old numbers (end the window early) and decides with Bill on Jan 10 whether to switch to B.
+
 ## Issues found
 1. **Workout data is in public repos.** Anyone can see it. Can't just make the repos private: free GitHub Pages hosting needs public repos. Fix: have the app sync to the private `shazam-backup` repo instead.
 2. **`shazam-backup` is empty** (`{}`), so it isn't actually backing anything up.
@@ -387,6 +408,7 @@ Why Hevy: StrongSplit has no API (manual export plus a Shortcut after every work
 - 2026-09-27: The old idea of combining SHAZAM and IRON 300 into one app is dropped. IRON 300's only remaining task is deleting its public data files.
 
 ## Open questions for Bill
+- Next (2026-12-27): merge the v3.5 PR, check the phone says v3.5, tap Send on Monday and Tuesday. Recovery window until Jan 10: lift what you can. After each week, Claude checks whether a session got close to the pre-illness numbers. Jan 10: if still well short, switch to B (reset lower). Weekly summaries: none written for Dec 21 or Dec 28 yet (Bill was sick). Overhead Triceps "look again early January" waits until after the window.
 - Next (2026-12-12, later): v3.3.1 done and sent. Week of Dec 14 summary already written and on the new Week tab (v3.4: merge, check the header says v3.4, open Week). Next session: before the first workout of the week of Dec 21, say "weekly summary". After the first workouts following the Dec 7 week off, Claude checks that each routine's first session held. Watch Leg Press on Tuesday. Overhead Triceps: look again early January.
 - Next (2026-12-12): merge the v3.3 PR, check the phone shows v3.3, tap Send for all 4 routines, then tell Claude so it can read Hevy back. First session of each routine after the Dec 7 week off holds. Watch Leg Press on Tuesday (quads the day after Pendulum). Overhead Triceps: look again early January.
 - Next (2026-11-29, updated): v3.2.3 merged and checked on the phone. Dec 7 week is a week off (answered). After the week of Nov 30, check targets side by side again (first week with normal rules after the break). That makes about 2 weeks of side by side, so decide then whether Bill starts tapping Send. After the Dec 7 week off, check that the first session of each routine holds (second real test of the 7-day rule).

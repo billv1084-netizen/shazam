@@ -218,3 +218,16 @@ test('Hip Thrust done on Thursday before the move is judged by its plan, not lef
   assert.equal(h.sessions[1].plan, 2);
   assert.equal(h.sessions[1].kind, 'skip'); // cut short: 1 of 2 sets
 });
+
+test('recovery window: sessions show "Not judged", the next one is compared with the last one before it', () => {
+  const p = buildProgress(PROGRAM, [
+    workout('2026-12-07', 'monday', { 'Incline Chest': '185x10, 185x8, 185x8' }),
+    workout('2026-12-21', 'monday', { 'Incline Chest': '180x7, 180x6, 180x6' }),
+    workout('2027-01-04', 'monday', { 'Incline Chest': '185x8, 185x7, 185x7' }),
+    workout('2027-01-11', 'monday', { 'Incline Chest': '185x10, 185x9, 185x8' }),
+  ]);
+  const s = sessions(p, 'monday', 'Incline Chest');
+  assert.deepEqual(kinds(s), ['skip', 'skip', 'skip', 'up']);
+  assert.equal(s[1].label, 'Not judged: Recovery (Dec 15 to Jan 10)');
+  assert.equal(s[3].label, 'More reps (26 to 27)');
+});

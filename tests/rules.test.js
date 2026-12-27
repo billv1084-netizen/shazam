@@ -41,6 +41,9 @@ function workout(day, key, exercises) {
   };
 }
 
+// For rule tests with made-up dates that fall in a real recovery window.
+const NO_RECOVERY = { ...PROGRAM, recovery: [] };
+
 const target = (out, key, name) => out.find(r => r.key === key).exercises.find(e => e.ex.id === exId(key, name));
 
 // The real week of Nov 2 (first week of the new program).
@@ -440,12 +443,12 @@ test('shared progression: Rear Delt on Friday builds on Tuesday, and Tuesday on 
   const w = [
     workout('2026-12-15', 'tuesday', { 'Rear Delt': '105x12, 105x12, 105x12, 105x12' }),
   ];
-  const out = computeTargets(PROGRAM, w, '2026-12-16');
+  const out = computeTargets(NO_RECOVERY, w, '2026-12-16');
   assert.equal(target(out, 'tuesday', 'Rear Delt').weight, 107.5);
   assert.equal(target(out, 'friday', 'Rear Delt').weight, 107.5);
   // Friday is 3 sets, judged by Friday's plan
   w.push(workout('2026-12-18', 'friday', { 'Rear Delt': '107.5x12, 107.5x12, 107.5x12' }));
-  const out2 = computeTargets(PROGRAM, w, '2026-12-19');
+  const out2 = computeTargets(NO_RECOVERY, w, '2026-12-19');
   assert.equal(target(out2, 'tuesday', 'Rear Delt').weight, 110);
   assert.match(target(out2, 'tuesday', 'Rear Delt').reason, /Every set hit 12/);
   assert.equal(target(out2, 'tuesday', 'Rear Delt').last.routineKey, 'friday');
@@ -456,7 +459,7 @@ test('shared progression: Bayesian Curl misses count across Thursday and Friday'
     workout('2026-12-17', 'thursday', { 'Bayesian': '27.5x10, 27.5x7' }),
     workout('2026-12-18', 'friday', { 'Bayesian': '27.5x9, 27.5x6' }),
   ];
-  const t = target(computeTargets(PROGRAM, w, '2026-12-19'), 'thursday', 'Bayesian');
+  const t = target(computeTargets(NO_RECOVERY, w, '2026-12-19'), 'thursday', 'Bayesian');
   assert.equal(t.kind, 'down');
   assert.equal(t.weight, 25);
 });
@@ -499,4 +502,49 @@ test('kept in Hevy: only weights really changed after the workout stand (Dec 2 M
   const hevy = asHevy(buildRoutineBody(r, out[0], null, { '79D0BB3A': { weight: 231 }, 'D5D0354D': { weight: 80 } }));
   hevy.updated_at = '2026-12-02T22:25:17Z';
   assert.deepEqual(keptInHevy(r, out[0], hevy, [nov30]), { '79D0BB3A': { weight: 231 } });
+});
+
+// ---------- recovery window (Dec 15 to Jan 10: back from illness; Bill, 2026-12-27) ----------
+
+test('recovery window: sessions are not judged, targets stay at the pre-illness numbers', () => {
+  const w = [
+    workout('2026-12-07', 'monday', {
+      'Bench Press': 'w135x10, 251x1@8, 231x5@8.5, 231x5@8.5, 231x5@8.5',
+      'Incline Chest': '185x10, 185x8, 185x8',
+    }),
+    // The real Dec 21: Bill dropped the back-offs to 205 and the single was RPE 8.5
+    workout('2026-12-21', 'monday', {
+      'Bench Press': 'w135x10, 245x1@8.5, 205x5@8, 205x5@8, 205x5@9',
+      'Incline Chest': '180x7, 180x6, 180x6',
+    }),
+    workout('2026-12-28', 'monday', {
+      'Bench Press': 'w135x10, 245x1@9, 215x4@9, 215x3@9.5, 215x3@10',
+      'Incline Chest': '185x5, 185x4, 185x3',
+    }),
+  ];
+  const out = computeTargets(PROGRAM, w, '2026-12-29');
+  const b = target(out, 'monday', 'Bench Press');
+  assert.equal(b.weight, 231);
+  assert.equal(b.single, 251);
+  assert.equal(b.kind, 'recovery');
+  assert.equal(b.reason, 'Recovery (Dec 15 to Jan 10): not judged, target stays');
+  assert.equal(b.singleReason, 'Recovery (Dec 15 to Jan 10): not judged, target stays');
+  assert.equal(b.last.day, '2026-12-28'); // the card still shows what was lifted
+  const inc = target(out, 'monday', 'Incline Chest');
+  assert.equal(inc.weight, 185);
+  assert.deepEqual(inc.flags, []);
+});
+
+test('recovery window: misses inside it do not count, and normal rules start the day after', () => {
+  const w = [
+    workout('2026-12-08', 'tuesday', { 'Low Row': '190x10, 190x8, 190x5' }), // miss 1 of 2
+    workout('2026-12-22', 'tuesday', { 'Low Row': '190x6, 190x5, 190x5' }),  // in the window
+    workout('2027-01-05', 'tuesday', { 'Low Row': '190x5, 190x5, 190x4' }),  // in the window
+  ];
+  assert.equal(target(computeTargets(PROGRAM, w, '2027-01-06'), 'tuesday', 'Low Row').weight, 190);
+  // Jan 11 is the day after the window: a miss there is the second in a row (Dec 8 was the first)
+  w.push(workout('2027-01-12', 'tuesday', { 'Low Row': '190x10, 190x8, 190x5' }));
+  const t = target(computeTargets(PROGRAM, w, '2027-01-13'), 'tuesday', 'Low Row');
+  assert.equal(t.kind, 'down');
+  assert.equal(t.weight, 170);
 });

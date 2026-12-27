@@ -5,7 +5,7 @@ import { Hevy } from './hevy.js';
 import { buildProgress, chartPoints } from './progress.js';
 import { SUMMARIES } from './summaries.js';
 
-const VERSION = 'v3.4';
+const VERSION = 'v3.5';
 const KEY_STORE = 'shazam_hevy_key';
 
 const $ = id => document.getElementById(id);

@@ -25,6 +25,14 @@ export const PROGRAM = {
   // 7 or more days in a row with no workout at all = a week off
   // (Fri Nov 13 to Sat Nov 21 had 7 empty days in between; Bill, 2026-11-29).
   weekOffDays: 7,
+  // Recovery windows: sessions on these days (from and to included) are not judged.
+  // Targets stay where they were before, nothing counts toward a stall, a miss or a drop,
+  // and the Progress tab marks them "Not judged". Normal rules start again the day after "to".
+  // Dec 15 to Jan 10: back from illness, lifting what Bill can (Bill, 2026-12-27).
+  // End it early (change "to") once a session gets close to the old numbers.
+  recovery: [
+    { from: '2026-12-15', to: '2027-01-10', reason: 'Recovery' },
+  ],
   // Only routines in this folder are ever touched.
   folderId: 3811037,
 

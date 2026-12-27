@@ -1,6 +1,6 @@
 // SHAZAM progressive overload view: every session per exercise, compared to the one before.
 // No screens, no network: give it the program and the Hevy workouts.
-import { loggedSets, localDay, splitSingle, setsOn } from './rules.js';
+import { loggedSets, localDay, splitSingle, setsOn, recoveryOn, recoveryText } from './rules.js';
 
 function dayNum(day) {
   const [y, m, d] = day.split('-').map(Number);
@@ -66,7 +66,8 @@ export function buildProgress(program, workouts) {
   let prevDay = null;
   for (const w of sorted) {
     const day = localDay(w.start_time);
-    if (prevDay && dayNum(day) - dayNum(prevDay) - 1 >= program.weekOffDays) breakDays.push(day);
+    // A week off that ends inside a recovery window is covered by the window (same as the rules).
+    if (prevDay && dayNum(day) - dayNum(prevDay) - 1 >= program.weekOffDays && !recoveryOn(program, day)) breakDays.push(day);
     prevDay = day;
   }
 
@@ -97,6 +98,9 @@ export function buildProgress(program, workouts) {
     let prev = null;
     for (const s of h.sessions) {
       if (!s.work.length) { Object.assign(s, { kind: 'skip', label: 'Back-offs not done' }); continue; }
+      // A recovery window: not judged, and the next session is compared with the last one before it.
+      const rec = recoveryOn(program, s.day);
+      if (rec) { Object.assign(s, { kind: 'skip', label: `Not judged: ${recoveryText(rec)}` }); continue; }
       Object.assign(s, judge(prev, s, ctx));
       prev = s;
     }
